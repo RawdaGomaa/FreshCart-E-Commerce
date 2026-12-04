@@ -22,7 +22,14 @@ export default function ProfilePage(){
  useEffect(()=>{setProfile({name:user?.name||'',email:user?.email||'',phone:(user as typeof user & {phone?:string})?.phone||''})},[user]);
  useEffect(()=>{if(!token)return;let live=true;request<{data:Address[]}>('/addresses',{},token).then(r=>{if(live)setAddresses(Array.isArray(r.data)?r.data:[])}).catch(()=>{});return()=>{live=false}},[token]);
  async function execute(fn:()=>Promise<void>){setBusy(true);try{await fn()}catch(e:any){toast.error(e.message||'Unable to save changes')}finally{setBusy(false)}}
- const updateProfile=(e:FormEvent)=>{e.preventDefault();if(!token)return;execute(async()=>{const r=await request<any>('/users/updateMe/',{method:'PUT',body:JSON.stringify(profile)},token);const next={...user,...profile,...(r.data||{})};login(token,next);toast.success('Profile updated successfully')})};
+ const updateProfile=(e:FormEvent)=>{e.preventDefault();if(!token)return;execute(async()=>{
+    const payload={name:profile.name.trim(),email:profile.email.trim(),...(profile.phone.trim()?{phone:profile.phone.trim()}: {})};
+    const r=await request<any>('/users/updateMe/',{method:'PUT',body:JSON.stringify(payload)},token);
+    const next={...user,...payload,...(r.user||{}),...(r.data||{})};
+    login(token,next);
+    setProfile({name:next.name||payload.name,email:next.email||payload.email,phone:next.phone||payload.phone||''});
+    toast.success('Profile updated successfully')
+  })};
  const updatePassword=(e:FormEvent)=>{e.preventDefault();if(!token)return;if(password.password!==password.rePassword){toast.error('Passwords do not match');return}execute(async()=>{const r=await request<any>('/users/changeMyPassword',{method:'PUT',body:JSON.stringify(password)},token);if(r.token)login(r.token,{...user!,...r.data});setPassword({currentPassword:'',password:'',rePassword:''});toast.success('Password updated successfully')})};
  const reloadAddresses=async()=>{if(!token)return;const r=await request<{data:Address[]}>('/addresses',{},token);setAddresses(Array.isArray(r.data)?r.data:[])};
  const saveAddress=(e:FormEvent)=>{e.preventDefault();if(!token)return;execute(async()=>{if(editing){await request('/addresses',{method:'POST',body:JSON.stringify(address)},token);await request('/addresses/'+editing,{method:'DELETE'},token);toast.success('Address replaced successfully')}else{await request('/addresses',{method:'POST',body:JSON.stringify(address)},token);toast.success('Address added successfully')}await reloadAddresses();setShowAddress(false);setEditing(null);setAddress(blank)})};
