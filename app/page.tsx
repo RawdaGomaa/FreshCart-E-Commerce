@@ -250,10 +250,10 @@ export default function Home() {
               ))}
             </div>
 
-            {/* Email Form - Responsive Fix */}
+            {/* Email Form */}
             <form
               onSubmit={handleSubscribe}
-              className="mt-5 flex w-full min-w-0 max-w-[570px] flex-col gap-3 sm:flex-row sm:gap-2"
+              className="mt-5 flex w-full max-w-[570px] flex-col gap-2 sm:flex-row"
             >
               <input
                 aria-label="Newsletter email"
@@ -265,12 +265,12 @@ export default function Home() {
                   setMessage('');
                 }}
                 placeholder="you@example.com"
-                className="box-border h-12 w-full min-w-0 flex-1 rounded-xl border border-[#dce5df] bg-white px-4 text-base text-[#26352d] shadow-sm outline-none transition placeholder:text-[#a0aaa4] focus:border-[#08a66b] focus:ring-2 focus:ring-[#08a66b]/15 sm:h-11 sm:text-sm"
+                className="h-11 min-w-0 flex-1 rounded-xl border border-[#dce5df] bg-white px-4 text-base text-[#26352d] shadow-sm outline-none transition placeholder:text-base placeholder:text-[#a0aaa4] focus:border-[#08a66b] focus:ring-2 focus:ring-[#08a66b]/15"
               />
 
               <button
                 type="submit"
-                className="inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#08b77b] to-[#009e69] px-5 text-sm font-bold text-white shadow-[0_5px_13px_rgba(0,166,107,0.2)] transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 sm:h-11 sm:w-auto"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#08b77b] to-[#009e69] px-5 text-sm font-bold text-white shadow-[0_5px_13px_rgba(0,166,107,0.2)] transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
               >
                 Subscribe
                 <ArrowRight size={14} />
