@@ -265,12 +265,12 @@ export default function Home() {
                   setMessage('');
                 }}
                 placeholder="you@example.com"
-                className="h-14 w-full min-w-0 flex-1 rounded-xl border border-[#dce5df] bg-white px-4 !text-[18px] leading-normal text-[#26352d] shadow-sm outline-none transition placeholder:!text-[18px] placeholder:text-[#a0aaa4] focus:border-[#08a66b] focus:ring-2 focus:ring-[#08a66b]/15"
+                className="!box-border !h-14 !min-h-[56px] w-full min-w-0 flex-1 rounded-xl border border-[#dce5df] bg-white px-4 !text-base leading-normal text-[#26352d] shadow-sm outline-none transition placeholder:!text-base placeholder:text-[#a0aaa4] focus:border-[#08a66b] focus:ring-2 focus:ring-[#08a66b]/15"
               />
 
               <button
                 type="submit"
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#08b77b] to-[#009e69] px-5 text-sm font-bold text-white shadow-[0_5px_13px_rgba(0,166,107,0.2)] transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                className="!box-border inline-flex !h-14 !min-h-[56px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#08b77b] to-[#009e69] px-5 !text-base font-bold text-white shadow-[0_5px_13px_rgba(0,166,107,0.2)] transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 sm:w-auto"
               >
                 Subscribe
                 <ArrowRight size={14} />
