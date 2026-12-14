@@ -265,7 +265,7 @@ export default function Home() {
                   setMessage('');
                 }}
                 placeholder="you@example.com"
-                className="h-11 min-w-0 flex-1 rounded-xl border border-[#dce5df] bg-white px-4 text-base text-[#26352d] shadow-sm outline-none transition placeholder:text-base placeholder:text-[#a0aaa4] focus:border-[#08a66b] focus:ring-2 focus:ring-[#08a66b]/15"
+                className="h-14 w-full min-w-0 flex-1 rounded-xl border border-[#dce5df] bg-white px-4 !text-[18px] leading-normal text-[#26352d] shadow-sm outline-none transition placeholder:!text-[18px] placeholder:text-[#a0aaa4] focus:border-[#08a66b] focus:ring-2 focus:ring-[#08a66b]/15"
               />
 
               <button
