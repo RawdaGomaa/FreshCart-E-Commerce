@@ -496,8 +496,8 @@ function Wish(){
     :!products.length?<Empty title="Your wishlist is empty"/>:
     <>
      {/* Desktop and tablet: Figma table layout */}
-     <div className="hidden overflow-x-auto rounded-xl border border-[#edf0ee] bg-white md:block">
-      <table className="w-full min-w-[700px] table-fixed text-left">
+     <div className="hidden overflow-x-auto rounded-xl border border-[#edf0ee] bg-white sm:block">
+      <table className="w-full min-w-[680px] table-fixed text-left">
        <colgroup>
         <col className="w-[52%]"/>
         <col className="w-[14%]"/>
@@ -577,7 +577,7 @@ function Wish(){
      </div>
 
      {/* Mobile: stacked product cards, matching the Figma mobile frame */}
-     <div className="grid gap-3 md:hidden">
+     <div className="grid gap-3 sm:hidden">
       {products.map(p=><article key={p._id} className="rounded-xl border border-[#edf0ee] bg-white p-3 shadow-[0_2px_10px_rgba(20,50,30,0.035)]">
        <div className="flex min-w-0 items-start gap-3">
         <div className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-lg bg-[#fafbfa]">
