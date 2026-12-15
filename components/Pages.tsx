@@ -440,42 +440,205 @@ function Details({ id }: { id: string }) {
 // PAGE: WISHLIST
 // ============================================================
 function Wish(){
- const {token,wishlist,toggleWish,addCart}=useStore();
+ const {token,wishlist,toggleWish,addCart,busy}=useStore();
  const [products,setProducts]=useState<Product[]>([]),[loading,setLoading]=useState(true);
+
  useEffect(()=>{
-  if(!token){setLoading(false);return}
+  if(!token){
+   setProducts([]);
+   setLoading(false);
+   return;
+  }
+
+  let active=true;
   setLoading(true);
-  request<{data:Product[]}>('/wishlist',{},token).then(r=>setProducts(r.data)).catch(e=>toast.error(e.message)).finally(()=>setLoading(false))
+
+  request<{data:Product[]}>('/wishlist',{},token)
+   .then(r=>{if(active)setProducts(r.data||[])})
+   .catch(e=>{if(active)toast.error(e.message)})
+   .finally(()=>{if(active)setLoading(false)});
+
+  return()=>{active=false};
  },[token,wishlist.length]);
 
+ const priceOf=(p:Product)=>Number(p.priceAfterDiscount||p.price||0).toLocaleString('en-EG');
+ const isOutOfStock=(p:Product)=>p.quantity===0;
+
  return <>
-  <div className="wrap pt-8 text-xs text-slate-500">Home / Wishlist</div>
-  <section className="wrap pb-14 pt-4">
-   <h1 className="mb-8 flex items-center gap-3 text-2xl font-extrabold"><Heart className="text-rose-500"/> My Wishlist <span className="text-sm font-normal text-slate-500">{products.length} items saved</span></h1>
-   {!token?<AuthGate/>:loading?<div className="skeleton h-80"/>:!products.length?<Empty title="Your wishlist is empty"/>:
-   <div className="overflow-x-auto rounded-xl border border-slate-100">
-    <table className="w-full min-w-[600px] text-left text-sm">
-     <thead className="bg-slate-50 text-slate-600"><tr><th className="p-4">Product</th><th className="p-4">Price</th><th className="p-4">Status</th><th className="p-4">Actions</th></tr></thead>
-     <tbody>
-      {products.map(p=><tr key={p._id} className="border-t border-slate-100">
-       <td className="p-3">
-        <div className="flex items-center gap-3">
-         <img src={p.imageCover} alt={p.title} className="h-16 w-16 rounded-lg object-contain" onError={e=>{e.currentTarget.style.opacity='0.25'}}/>
-         <div><Link href={'/products/'+p._id} className="font-semibold hover:text-green-600">{p.title}</Link><p className="text-xs text-slate-500">{p.category?.name}</p></div>
+  {/* Breadcrumb */}
+  <div className="wrap pt-6 text-[11px] leading-5 text-[#849087] sm:pt-7 sm:text-xs">
+   <Link href="/" className="transition hover:text-[#159b4b]">Home</Link>
+   <span className="mx-2 text-[#c4ccc6]">/</span>
+   <span className="font-medium text-[#617067]">Wishlist</span>
+  </div>
+
+  <section className="wrap pb-12 pt-4 sm:pb-14 sm:pt-5">
+   {/* Page heading */}
+   <header className="mb-5 flex flex-wrap items-center gap-3 sm:mb-7">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#fff0f3] text-[#f04468] sm:h-10 sm:w-10">
+     <Heart size={21} strokeWidth={2.1}/>
+    </span>
+    <h1 className="text-[20px] font-bold leading-tight tracking-[-.45px] text-[#172b23] sm:text-[22px] md:text-2xl">
+     My Wishlist
+    </h1>
+    <span className="text-[12px] font-normal text-[#7b8980] sm:text-sm">
+     {products.length} items saved
+    </span>
+   </header>
+
+   {!token?<AuthGate/>:
+    loading?
+     <div className="space-y-3">
+      <div className="skeleton h-24 rounded-xl"/>
+      <div className="skeleton h-24 rounded-xl"/>
+      <div className="skeleton h-24 rounded-xl"/>
+     </div>
+    :!products.length?<Empty title="Your wishlist is empty"/>:
+    <>
+     {/* Desktop and tablet: Figma table layout */}
+     <div className="hidden overflow-x-auto rounded-xl border border-[#edf0ee] bg-white md:block">
+      <table className="w-full min-w-[700px] table-fixed text-left">
+       <colgroup>
+        <col className="w-[52%]"/>
+        <col className="w-[14%]"/>
+        <col className="w-[14%]"/>
+        <col className="w-[20%]"/>
+       </colgroup>
+       <thead className="bg-[#f8fafc] text-[12px] font-semibold text-[#526158] lg:text-[13px]">
+        <tr>
+         <th scope="col" className="px-4 py-4 font-semibold lg:px-5">Product</th>
+         <th scope="col" className="px-3 py-4 font-semibold">Price</th>
+         <th scope="col" className="px-3 py-4 font-semibold">Status</th>
+         <th scope="col" className="px-3 py-4 font-semibold">Actions</th>
+        </tr>
+       </thead>
+       <tbody>
+        {products.map(p=><tr key={p._id} className="border-t border-[#edf0ee] transition-colors hover:bg-[#fcfdfc]">
+         <td className="px-4 py-3.5 lg:px-5 lg:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[#fafbfa] sm:h-[52px] sm:w-[52px]">
+            <img
+             src={p.imageCover||'/product-placeholder.svg'}
+             alt={p.title}
+             onError={e=>{e.currentTarget.src='/product-placeholder.svg'}}
+             className="h-full w-full object-contain p-1"
+            />
+           </div>
+           <div className="min-w-0">
+            <Link href={'/products/'+p._id} className="block break-words text-[12px] font-semibold leading-[18px] text-[#26352d] transition hover:text-[#159b4b] lg:text-[13px]">
+             {p.title}
+            </Link>
+            <p className="mt-0.5 text-[10px] leading-4 text-[#89958d] lg:text-[11px]">
+             {p.category?.name||' '}
+            </p>
+           </div>
+          </div>
+         </td>
+
+         <td className="px-3 py-3.5 text-[12px] font-bold leading-5 text-[#172b23] lg:text-[13px]">
+          {priceOf(p)} EGP
+         </td>
+
+         <td className="px-3 py-3.5">
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium leading-4 lg:text-[11px] ${
+           isOutOfStock(p)?'bg-[#fff1f0] text-[#df5650]':'bg-[#effaf2] text-[#159b4b]'
+          }`}>
+           <span className={`h-1.5 w-1.5 rounded-full ${isOutOfStock(p)?'bg-[#e45c55]':'bg-[#20ad5a]'}`}/>
+           {isOutOfStock(p)?'Out of Stock':'In Stock'}
+          </span>
+         </td>
+
+         <td className="px-3 py-3.5">
+          <div className="flex items-center gap-1.5 lg:gap-2">
+           <button
+            type="button"
+            disabled={busy||isOutOfStock(p)}
+            onClick={()=>addCart(p._id)}
+            className="inline-flex h-9 w-[90px] shrink-0 items-center justify-center gap-1 rounded-md bg-[#159b4b] px-2 text-[10px] font-bold text-white transition hover:bg-[#11833f] disabled:cursor-not-allowed disabled:opacity-45 lg:w-[108px] lg:text-[11px]"
+           >
+            <ShoppingCart size={12}/>
+            Add to Cart
+           </button>
+           <button
+            type="button"
+            disabled={busy}
+            aria-label={'Remove '+p.title+' from wishlist'}
+            title="Remove from wishlist"
+            onClick={()=>toggleWish(p._id)}
+            className="grid h-9 w-8 shrink-0 place-items-center rounded-md border border-[#e7ece8] text-[#89958d] transition hover:border-[#f3b8c0] hover:bg-[#fff5f6] hover:text-[#e34f68] disabled:opacity-40"
+           >
+            <Trash2 size={14}/>
+           </button>
+          </div>
+         </td>
+        </tr>)}
+       </tbody>
+      </table>
+     </div>
+
+     {/* Mobile: stacked product cards, matching the Figma mobile frame */}
+     <div className="grid gap-3 md:hidden">
+      {products.map(p=><article key={p._id} className="rounded-xl border border-[#edf0ee] bg-white p-3 shadow-[0_2px_10px_rgba(20,50,30,0.035)]">
+       <div className="flex min-w-0 items-start gap-3">
+        <div className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-lg bg-[#fafbfa]">
+         <img
+          src={p.imageCover||'/product-placeholder.svg'}
+          alt={p.title}
+          onError={e=>{e.currentTarget.src='/product-placeholder.svg'}}
+          className="h-full w-full object-contain p-1.5"
+         />
         </div>
-       </td>
-       <td className="p-3 font-bold">{p.priceAfterDiscount||p.price} EGP</td>
-       <td className="p-3"><span className="rounded-full bg-green-50 px-3 py-1 text-xs text-green-700">{p.quantity===0?'Out of stock':'In Stock'}</span></td>
-       <td className="p-3"><div className="flex gap-2"><button className="btn text-xs" onClick={()=>addCart(p._id)}>Add to Cart</button><button aria-label={'Remove '+p.title} className="rounded-lg border p-2 text-red-500" onClick={()=>toggleWish(p._id)}><Trash2 size={16}/></button></div></td>
-      </tr>)}
-     </tbody>
-    </table>
-   </div>}
+
+        <div className="min-w-0 flex-1 pt-0.5">
+         <Link href={'/products/'+p._id} className="line-clamp-2 text-[12px] font-semibold leading-[17px] text-[#26352d] hover:text-[#159b4b]">
+          {p.title}
+         </Link>
+         <p className="mt-0.5 truncate text-[10px] leading-4 text-[#89958d]">
+          {p.category?.name||' '}
+         </p>
+         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[13px] font-bold leading-5 text-[#172b23]">{priceOf(p)} EGP</span>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-medium ${
+           isOutOfStock(p)?'bg-[#fff1f0] text-[#df5650]':'bg-[#effaf2] text-[#159b4b]'
+          }`}>
+           <span className={`h-1.5 w-1.5 rounded-full ${isOutOfStock(p)?'bg-[#e45c55]':'bg-[#20ad5a]'}`}/>
+           {isOutOfStock(p)?'Out of Stock':'In Stock'}
+          </span>
+         </div>
+        </div>
+       </div>
+
+       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_38px] gap-2">
+        <button
+         type="button"
+         disabled={busy||isOutOfStock(p)}
+         onClick={()=>addCart(p._id)}
+         className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#159b4b] px-3 text-[11px] font-bold text-white transition hover:bg-[#11833f] disabled:cursor-not-allowed disabled:opacity-45"
+        >
+         <ShoppingCart size={13}/>
+         Add to Cart
+        </button>
+        <button
+         type="button"
+         disabled={busy}
+         aria-label={'Remove '+p.title+' from wishlist'}
+         title="Remove from wishlist"
+         onClick={()=>toggleWish(p._id)}
+         className="grid h-9 w-[38px] place-items-center rounded-md border border-[#e7ece8] text-[#89958d] transition hover:border-[#f3b8c0] hover:bg-[#fff5f6] hover:text-[#e34f68] disabled:opacity-40"
+        >
+         <Trash2 size={14}/>
+        </button>
+       </div>
+      </article>)}
+     </div>
+    </>
+   }
   </section>
  </>
 }
 
 // ============================================================
+
 // SHARED COMPONENTS: EMPTY STATE + AUTH GATE
 // ============================================================
 function Empty({title}:{title:string}){
