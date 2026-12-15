@@ -578,9 +578,10 @@ function Wish(){
 
      {/* Mobile: stacked product cards, matching the Figma mobile frame */}
      <div className="grid gap-3 sm:hidden">
-      {products.map(p=><article key={p._id} className="rounded-xl border border-[#edf0ee] bg-white p-3 shadow-[0_2px_10px_rgba(20,50,30,0.035)]">
+      {products.map(p=><article key={p._id} className="rounded-xl border border-[#edf0ee] bg-white p-4 shadow-[0_2px_10px_rgba(20,50,30,0.035)]">
+       {/* Product image and name */}
        <div className="flex min-w-0 items-start gap-3">
-        <div className="grid h-[68px] w-[68px] shrink-0 place-items-center rounded-lg bg-[#fafbfa]">
+        <div className="grid h-24 w-24 shrink-0 place-items-center rounded-lg bg-[#fafbfa]">
          <img
           src={p.imageCover||'/product-placeholder.svg'}
           alt={p.title}
@@ -590,32 +591,41 @@ function Wish(){
         </div>
 
         <div className="min-w-0 flex-1 pt-0.5">
-         <Link href={'/products/'+p._id} className="line-clamp-2 text-[12px] font-semibold leading-[17px] text-[#26352d] hover:text-[#159b4b]">
+         <Link href={'/products/'+p._id} className="line-clamp-3 text-[15px] font-semibold leading-[21px] text-[#26352d] hover:text-[#159b4b]">
           {p.title}
          </Link>
-         <p className="mt-0.5 truncate text-[10px] leading-4 text-[#89958d]">
+         <p className="mt-1 truncate text-[13px] leading-5 text-[#89958d]">
           {p.category?.name||' '}
          </p>
-         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[13px] font-bold leading-5 text-[#172b23]">{priceOf(p)} EGP</span>
-          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-medium ${
-           isOutOfStock(p)?'bg-[#fff1f0] text-[#df5650]':'bg-[#effaf2] text-[#159b4b]'
-          }`}>
-           <span className={`h-1.5 w-1.5 rounded-full ${isOutOfStock(p)?'bg-[#e45c55]':'bg-[#20ad5a]'}`}/>
-           {isOutOfStock(p)?'Out of Stock':'In Stock'}
-          </span>
-         </div>
         </div>
        </div>
 
-       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_38px] gap-2">
+       {/* Price */}
+       <div className="mt-3 flex items-center gap-2 text-[14px] leading-5">
+        <span className="text-[#89948d]">Price:</span>
+        <span className="font-bold text-[#172b23]">{priceOf(p)} EGP</span>
+       </div>
+
+       {/* Availability */}
+       <div className="mt-3 flex items-center gap-2 text-[14px] leading-5">
+        <span className="text-[#89948d]">Status:</span>
+        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium ${
+         isOutOfStock(p)?'bg-[#fff1f0] text-[#df5650]':'bg-[#effaf2] text-[#159b4b]'
+        }`}>
+         <span className={`h-1.5 w-1.5 rounded-full ${isOutOfStock(p)?'bg-[#e45c55]':'bg-[#20ad5a]'}`}/>
+         {isOutOfStock(p)?'Out of Stock':'In Stock'}
+        </span>
+       </div>
+
+       {/* Actions: button fills the available space beside the remove button */}
+       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_48px] gap-2.5">
         <button
          type="button"
          disabled={busy||isOutOfStock(p)}
          onClick={()=>addCart(p._id)}
-         className="inline-flex h-9 w-[65%] justify-self-start items-center justify-center gap-1.5 rounded-md bg-[#159b4b] px-3 text-[12px] font-bold text-white transition hover:bg-[#11833f] disabled:cursor-not-allowed disabled:opacity-45"
+         className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#159b4b] px-3 text-[14px] font-bold text-white transition hover:bg-[#11833f] disabled:cursor-not-allowed disabled:opacity-45"
         >
-         <ShoppingCart size={13}/>
+         <ShoppingCart size={16}/>
          Add to Cart
         </button>
         <button
@@ -624,9 +634,9 @@ function Wish(){
          aria-label={'Remove '+p.title+' from wishlist'}
          title="Remove from wishlist"
          onClick={()=>toggleWish(p._id)}
-         className="grid h-9 w-[38px] place-items-center rounded-md border border-[#e7ece8] text-[#89958d] transition hover:border-[#f3b8c0] hover:bg-[#fff5f6] hover:text-[#e34f68] disabled:opacity-40"
+         className="grid h-12 w-12 place-items-center rounded-md border border-[#e7ece8] text-[#89958d] transition hover:border-[#f3b8c0] hover:bg-[#fff5f6] hover:text-[#e34f68] disabled:opacity-40"
         >
-         <Trash2 size={14}/>
+         <Trash2 size={17}/>
         </button>
        </div>
       </article>)}
