@@ -613,7 +613,7 @@ function Wish(){
          type="button"
          disabled={busy||isOutOfStock(p)}
          onClick={()=>addCart(p._id)}
-         className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-[#159b4b] px-3 text-[11px] font-bold text-white transition hover:bg-[#11833f] disabled:cursor-not-allowed disabled:opacity-45"
+         className="inline-flex h-9 w-[65%] justify-self-start items-center justify-center gap-1.5 rounded-md bg-[#159b4b] px-3 text-[12px] font-bold text-white transition hover:bg-[#11833f] disabled:cursor-not-allowed disabled:opacity-45"
         >
          <ShoppingCart size={13}/>
          Add to Cart
